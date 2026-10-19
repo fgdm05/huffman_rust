@@ -1,0 +1,18 @@
+A codificação de Huffman é um método de compressão sem perdas, criado por David Huffman em 1952, quando ele ainda era estudante de doutorado no MIT.
+ 
+A ideia central é simples: símbolos que aparecem com frequência recebem códigos curtos, e símbolos raros recebem códigos longos. Assim, o tamanho médio do texto codificado diminui.
+ 
+Para construir a árvore, o algoritmo repete um passo muito curto:
+1. escolhe os dois nós de menor frequência;
+2. cria um nó pai com a soma das frequências;
+3. devolve esse novo nó ao conjunto, até sobrar uma única raiz.
+ 
+Na hora de decodificar, basta percorrer a árvore bit a bit: 0 desce para a esquerda, 1 desce para a direita. Ao chegar numa folha, emite-se o caractere e volta-se à raiz.
+ 
+Teste de acentuação e símbolos: ação, coração, órgão, pôr, avô, açúcar, pingüim, café, você, também, às, à, é, ü, ñ.
+Teste de pontuação: vírgulas, pontos; dois-pontos: parênteses (assim), aspas "duplas", travessão — e reticências...
+Teste de números: 0123456789 0123456789 0123456789.
+ 
+aaaaaaaaaaaaaaaaaaaa bbbbbbbbbb cccccc dddd ee f
+ 
+Fim do arquivo de teste.
