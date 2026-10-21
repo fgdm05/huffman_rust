@@ -1,11 +1,10 @@
 use std::collections::{HashMap, BinaryHeap};
 use std::fs::File;
-use std::io::{Cursor, Read, Write};
-use byteorder::{BigEndian, WriteBytesExt, ReadBytesExt};
+use std::io::{Write};
+use byteorder::{BigEndian, WriteBytesExt};
 use std::io;
 use utf8_read::Reader;
 use std::io::BufWriter;
-use std::io::BufReader;
 use std::fmt;
 use std::cmp::Ordering;
 use std::cmp::Reverse;
@@ -79,25 +78,6 @@ impl fmt::Display for Huffman {
     }
 }
 
-/* Versão alternativa */ 
-fn leiturac(arq:String) -> io::Result <()> {
-    let mut fs = File::open(arq)?;
-    let mut v:Vec<u8> = Vec::new();
-    fs.read_to_end (&mut v)?;
-    let mut buffer = Cursor::new(v);
-
-    let tam = buffer.read_u16::<BigEndian>().unwrap();
-    let mut c:char;
-    let mut f:u32;
-    println!("Número de símbolos: {tam}");
-    for _i in 0..tam {
-        c = char::from_u32(buffer.read_u32::<BigEndian>().unwrap()).unwrap();
-        f = buffer.read_u32::<BigEndian>().unwrap();
-        println!("{c} - {f}");
-    }
-    Ok(())
-}
-
 fn frequencia(arq:String, map_freq:&mut HashMap<char, u32>) -> io::Result<usize>  {
     let fs = File::open(arq)?;
     let mut buf = Reader::new(&fs);
@@ -117,34 +97,13 @@ fn frequencia(arq:String, map_freq:&mut HashMap<char, u32>) -> io::Result<usize>
 
 }
 
-fn leitura(arq: String) -> io::Result<()> {
-    let fs = File::open(arq)?;
-    let mut buffer = BufReader::new(fs);
-
-    let tam = buffer.read_u16::<BigEndian>()?;
-    println!("Número de símbolos: {tam}");
-
-    for _ in 0..tam {
-        let c = char::from_u32(buffer.read_u32::<BigEndian>()?)
-            .ok_or_else(|| io::Error::new(
-                io::ErrorKind::InvalidData,
-                "Código Unicode inválido"
-            ))?;
-
-        let f = buffer.read_u32::<BigEndian>()?;
-        println!("{c} - {f}");
-    }
-
-    Ok(())
-}
-
 fn prefixos(no: &Huffman, prefixo: String,  codigos : &mut HashMap<char, String>) {
     match no {
-        Huffman::Leaf { c, freq } => {
+        Huffman::Leaf { c, freq: _ } => {
             codigos.insert(*c, prefixo);
             return;
         },
-        Huffman::Node { freq, left, right } => {
+        Huffman::Node { freq: _, left, right } => {
             prefixos(left, format!("{prefixo}0"), codigos);
             prefixos(right, format!("{prefixo}1"), codigos);
         }
@@ -233,7 +192,7 @@ fn main() {
             let Reverse(dir) = heap.pop().unwrap();
 
             let node_freq = esq.freq() + dir.freq();
-            let mut node = Huffman::Node { 
+            let node = Huffman::Node { 
                 freq: node_freq, 
                 left: esq, right: dir};
             heap.push(Reverse(Box::new(node)));
