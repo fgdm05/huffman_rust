@@ -9,8 +9,6 @@ use std::fmt;
 use std::cmp::Ordering;
 use std::cmp::Reverse;
 use std::env;
-use std::path::PathBuf;
-
 enum Huffman {
     Leaf {c:char, freq:u32},
     Node {freq:u32,
@@ -154,7 +152,7 @@ fn main() {
     
     if args.len() == 3 {
 
-        descompactar(&args[1], &args[2]);
+        let _ = descompactar(&args[1], &args[2]);
         println!("Arquivo gerado com sucesso!");
 
     } else {
