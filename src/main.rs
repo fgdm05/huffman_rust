@@ -77,7 +77,9 @@ impl fmt::Display for Huffman {
         }
     }
 }
-
+/// População de HashMap de frequência para cada caracter
+/// para posteriormente utilizar criar o MinHeap que 
+/// dará origem a árvore de huffman
 fn frequencia(arq:String, map_freq:&mut HashMap<char, u32>) -> io::Result<usize>  {
     let fs = File::open(arq)?;
     let mut buf = Reader::new(&fs);
@@ -94,9 +96,9 @@ fn frequencia(arq:String, map_freq:&mut HashMap<char, u32>) -> io::Result<usize>
         }
     }
     Ok(num)
-
 }
 
+/// População de HashMap de códigos conforme a árvore de huffman
 fn prefixos(no: &Huffman, prefixo: String,  codigos : &mut HashMap<char, String>) {
     match no {
         Huffman::Leaf { c, freq: _ } => {
@@ -112,7 +114,7 @@ fn prefixos(no: &Huffman, prefixo: String,  codigos : &mut HashMap<char, String>
 
 
 /// escrita da tabela de frequências no início do binário
-/// tamanho da tabela                        <responsabilidade de escrita_freq>
+/// tamanho da tabela                        
 /// sequência de pares                       (caracter, frequencia)
 /// informacoes do arquivo
 fn compactar(entrada: &str, saida: &str, map_freq: &HashMap<char, u32>, codigos: &HashMap<char, String>) -> io::Result<()> {
@@ -219,6 +221,4 @@ fn main() {
         eprintln!("huffman arquivo.txt");
         eprintln!("saida esperada: arquivo.bin");
     }
-
-
 }
